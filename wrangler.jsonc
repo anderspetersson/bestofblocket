@@ -44,13 +44,14 @@
       "bucket_name": "bestofblocket-media"
     }
   ],
+  // Custom Domains cover the whole host: no paths or wildcards allowed.
   "routes": [
     {
-      "pattern": "www.bestofblocket.se/*",
+      "pattern": "www.bestofblocket.se",
       "custom_domain": true
     },
     {
-      "pattern": "bestofblocket.se/*",
+      "pattern": "bestofblocket.se",
       "custom_domain": true
     }
   ]
