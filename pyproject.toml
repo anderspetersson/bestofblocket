@@ -8,12 +8,15 @@ dependencies = [
     "boto3==1.45.8",
     "django==6.1.4",
     "django-cf>=0.2.18",
+    "workers-py",
+    "workers-runtime-sdk",
     "tzdata",
     "django-anymail==15.3",
     "django-ninja>=1.5.1",
     "django-storages==1.14.6",
     "gunicorn==27.0.1",
-    "psycopg>=3.3.11",
+    "psycopg>=3.3.4",
+    "psycopg-binary>=3.3.4",
     "psycopg-pool>=3.3.4",
     "whitenoise==6.12.0",
     "urllib3==2.8.1",
@@ -41,6 +44,4 @@ missing-attribute = "ignore"
 dev = [
     "ruff==0.17.8",
     "ty==1.5.0",
-    "workers-py",
-    "workers-runtime-sdk",
 ]
