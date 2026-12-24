@@ -10,7 +10,7 @@
   // Static files collected at build time into ./staticfiles and served
   // by the Worker at the site root (STATIC_URL = "/" in workers settings).
   "assets": {
-    "directory": "./staticfiles"
+    "directory": "./static"
   },
   "build": {
     "command": "WORKERS_CI=1 DJANGO_SETTINGS_MODULE=bestofblocket.conf.settings.workers uv run django-admin collectstatic --noinput"

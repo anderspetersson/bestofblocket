@@ -1,5 +1,7 @@
 import os
 
+from workers import env
+
 from .base import *
 
 # Cloudflare Workers (Python) settings.
@@ -17,18 +19,8 @@ MIDDLEWARE: tuple[str, ...] = tuple(
 )
 MIDDLEWARE = ("django.middleware.security.SecurityMiddleware",) + MIDDLEWARE
 
-try:
-    # In the Workers runtime, secrets set with `wrangler secret put` are
-    # exposed through `workers.env`. Fall back to os.environ for local
-    # builds (collectstatic) and for WORKERS_CI.
-    from workers import env as _cf_env
 
-    SECRET_KEY = _cf_env.DJANGO_SECRET_KEY
-
-except ImportError, AttributeError:
-    SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY") or (
-        "workers-ci-insecure-key" if os.getenv("WORKERS_CI") == "1" else ""
-    )
+SECRET_KEY = env.DJANGO_SECRET_KEY
 
 DEBUG = False
 TEMPLATE_DEBUG = False
@@ -65,8 +57,8 @@ STORAGES = {
     },
 }
 
-MEDIA_URL = os.environ.get("MEDIA_URL", "https://media.bestofblocket.se/")
-STATIC_URL = "/"
+MEDIA_URL = "https://media.bestofblocket.se/"
+STATIC_URL = "/static/"
 
 LOGGING = {
     "version": 1,
