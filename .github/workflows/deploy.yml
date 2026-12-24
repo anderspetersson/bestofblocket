@@ -40,4 +40,4 @@ jobs:
       # wrangler runs the build command from wrangler.jsonc
       # (WORKERS_CI collectstatic) before deploying.
       - name: Deploy
-        run: npx --yes wrangler deploy
+        run: uv run pywrangler deploy
