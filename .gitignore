@@ -1,5 +1,6 @@
 media/
 staticfiles/
+.wrangler/
 node_modules/
 __pycache__
 .venv

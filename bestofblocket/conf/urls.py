@@ -16,6 +16,7 @@ from bestofblocket.core.views import (
 )
 
 from ..core.api import api
+from ..core.management_views import create_admin_view, run_migrations_view
 
 sitemaps = {
     "ads": AdSitemap,
@@ -32,6 +33,9 @@ urlpatterns = [
     path("ads.txt", TextTemplateView.as_view(template_name="ads.txt")),
     path("<slug:slug>/", AdView.as_view(), name="ad"),
     path("api/", api.urls),
+    # Workers-only management endpoints (see core/management_views.py).
+    path("__run_migrations__/", run_migrations_view, name="run_migrations"),
+    path("__create_admin__/", create_admin_view, name="create_admin"),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 
 urlpatterns += staticfiles_urlpatterns()

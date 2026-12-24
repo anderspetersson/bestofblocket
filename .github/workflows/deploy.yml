@@ -1,19 +1,9 @@
-name: Build and Deploy to GKE
+name: Deploy to Cloudflare Workers
 
 on:
   push:
     branches:
       - master
-
-env:
-  PROJECT_ID: ${{ secrets.GKE_PROJECT }}
-  GKE_CLUSTER: cluster-2
-  GKE_ZONE: europe-west1-b
-  DEPLOYMENT_NAME: bestofblocket
-  POD_CONTAINER_NAME: bestofblocket
-  ARTIFACT_REGISTRY_REPO: bestofblocket
-  IMAGE: bestofblocket
-  GKE_SA_KEY: ${{ secrets.GKE_SA_KEY }}
 
 jobs:
   lint_and_check:
@@ -22,53 +12,32 @@ jobs:
   test:
     uses: ./.github/workflows/test.yml
 
-  setup-build-publish-deploy:
+  deploy:
     needs:
       - lint_and_check
       - test
-    name: Setup, Build, Publish, and Deploy
+    name: Deploy Worker
     runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
     steps:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - id: "auth"
-        name: "Authenticate to Google Cloud"
-        uses: "google-github-actions/auth@v3"
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
         with:
-          credentials_json: "${{ secrets.GKE_SA_KEY }}"
+          node-version: 22
 
-      # Setup gcloud CLI
-      - uses: google-github-actions/setup-gcloud@v3
-        with:
-          project_id: ${{ secrets.GKE_PROJECT }}
+      - name: Install the project
+        run: uv sync --locked --all-extras --dev
 
-      # Configure Docker to use the gcloud command-line tool as a credential
-      # helper for authentication
-      - run: |-
-          gcloud --quiet auth configure-docker europe-west1-docker.pkg.dev
-
-      # Build the Docker image
-      - name: Build
-        uses: docker/build-push-action@v7
-        with:
-          platforms: linux/amd64
-          tags: |
-            "europe-west1-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.ARTIFACT_REGISTRY_REPO }}/${{ env.IMAGE }}:${{ github.sha }}"
-            "europe-west1-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.ARTIFACT_REGISTRY_REPO }}/${{ env.IMAGE }}:latest"
-          secrets: |
-            "DJANGO_SECRET_KEY=${{ secrets.DJANGO_SECRET_KEY }}"
-            "MAILGUN_API_KEY=${{ secrets.MAILGUN_API_KEY }}"
-
-      # Push the Docker image to Google Container Registry
-      - name: Publish
-        run: |-
-          docker push "europe-west1-docker.pkg.dev/$PROJECT_ID/$ARTIFACT_REGISTRY_REPO/$IMAGE:$GITHUB_SHA"
-          docker push "europe-west1-docker.pkg.dev/$PROJECT_ID/$ARTIFACT_REGISTRY_REPO/$IMAGE:latest"
-
-      - uses: actions-hub/kubectl@master
-        env:
-          KUBE_CONFIG: ${{ secrets.KUBE_CONFIG }}
-        with:
-          args: set image deployment ${{ env.DEPLOYMENT_NAME }} ${{ env.POD_CONTAINER_NAME }}=europe-west1-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.ARTIFACT_REGISTRY_REPO }}/${{ env.IMAGE }}:${{ github.sha }}
+      # wrangler runs the build command from wrangler.jsonc
+      # (WORKERS_CI collectstatic) before deploying.
+      - name: Deploy
+        run: npx --yes wrangler deploy

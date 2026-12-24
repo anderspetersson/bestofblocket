@@ -1,0 +1,57 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Declarative Cloudflare infrastructure for Bestofblocket.
+  // Provisioning (one-time): see infra/cloudflare/README.md.
+  // The D1 database_id below is filled in by `wrangler d1 create`
+  // (see infra/cloudflare/provision.sh); deploy fails until it is set.
+  "name": "bestofblocket",
+  "main": "worker.py",
+  "compatibility_date": "2026-12-24",
+  "compatibility_flags": ["python_workers"],
+  // Static files collected at build time into ./staticfiles and served
+  // by the Worker at the site root (STATIC_URL = "/" in workers settings).
+  "assets": {
+    "directory": "./staticfiles"
+  },
+  "build": {
+    "command": "WORKERS_CI=1 DJANGO_SETTINGS_MODULE=bestofblocket.conf.settings.workers uv run django-admin collectstatic --noinput"
+  },
+  "python_modules": {
+    "exclude": [
+      "**/*.pyc",
+      "**/__pycache__",
+      "**/*.po",
+      "**/*.css",
+      "**/*.js",
+      "**/*.svg",
+      "**/*.png",
+      "**/*.jpg"
+    ]
+  },
+  "observability": {
+    "enabled": true
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "bestofblocket",
+      "database_id": "REPLACE_WITH_D1_DATABASE_ID"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "MEDIA_BUCKET",
+      "bucket_name": "bestofblocket-media"
+    }
+  ],
+  "routes": [
+    {
+      "pattern": "www.bestofblocket.se/*",
+      "custom_domain": true
+    },
+    {
+      "pattern": "bestofblocket.se/*",
+      "custom_domain": true
+    }
+  ]
+}
