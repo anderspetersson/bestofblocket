@@ -25,7 +25,7 @@ try:
 
     SECRET_KEY = _cf_env.DJANGO_SECRET_KEY
 
-except (ImportError, AttributeError):
+except ImportError, AttributeError:
     SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY") or (
         "workers-ci-insecure-key" if os.getenv("WORKERS_CI") == "1" else ""
     )
