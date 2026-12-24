@@ -3,7 +3,7 @@
   // Declarative Cloudflare infrastructure for Bestofblocket.
   // Provisioning (one-time): see infra/cloudflare/README.md.
   // The D1 database_id below is filled in by `wrangler d1 create`
-  // (see infra/cloudflare/provision.sh); deploy fails until it is set.
+  // (see infra/cloudflare/provision.sh); deploy fails until it is set..
   "name": "bestofblocket",
   "compatibility_date": "2026-12-24",
   "compatibility_flags": ["python_workers"],
