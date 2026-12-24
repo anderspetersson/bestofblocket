@@ -3,7 +3,7 @@ name = "bestofblocket"
 version = "0.1.0"
 description = "Source code for Best of Blocket website."
 readme = "README.md"
-requires-python = ">=3.12"
+requires-python = ">=3.14"
 dependencies = [
     "boto3==1.43.91",
     "django==6.1.1",
@@ -13,14 +13,12 @@ dependencies = [
     "django-ninja>=1.5.1",
     "django-storages==1.14.6",
     "gunicorn==26.2.0",
-    "pillow==12.3.0",
     "psycopg==3.3.5",
     "psycopg-binary==3.3.5",
     "psycopg-pool==3.3.1",
     "whitenoise==6.12.0",
     "urllib3==2.7.0",
-    "workers-py>=1.17.10",
-    "js",
+    "pillow>=12.0.0",
 ]
 
 [build-system]
@@ -30,6 +28,9 @@ build-backend = "uv_build"
 [tool.uv.build-backend]
 module-name = "bestofblocket"
 module-root = ""
+
+[tool.ruff]
+extend-exclude = ["wrangler.jsonc"]
 
 [tool.ruff.lint.per-file-ignores]
 "bestofblocket/conf/settings/*" = ["F403", "F405"]
@@ -41,5 +42,5 @@ unresolved-attribute = "ignore"
 dev = [
     "ruff==0.16.6",
     "ty==0.0.80",
-    "workers-py==1.17.10"
+
 ]
