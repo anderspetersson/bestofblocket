@@ -41,5 +41,6 @@ missing-attribute = "ignore"
 dev = [
     "ruff==0.17.8",
     "ty==1.5.0",
-
+    "workers-py",
+    "workers-runtime-sdk",
 ]
