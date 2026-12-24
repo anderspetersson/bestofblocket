@@ -2,7 +2,7 @@ from .base import *
 
 SECRET_KEY = "devsecretkey"
 
-DEBUG = True  # ty: ignore
+DEBUG = True
 
 TEMPLATES[0]["OPTIONS"]["debug"] = True  # ty: ignore
 

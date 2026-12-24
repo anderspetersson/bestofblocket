@@ -5,7 +5,7 @@
   // The D1 database_id below is filled in by `wrangler d1 create`
   // (see infra/cloudflare/provision.sh); deploy fails until it is set.
   "name": "bestofblocket",
-  "main": "uv run worker.py",
+  "main": "worker.py",
   "compatibility_date": "2026-12-24",
   "compatibility_flags": ["python_workers"],
   // Static files collected at build time into ./staticfiles and served
