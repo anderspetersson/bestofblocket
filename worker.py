@@ -8,14 +8,16 @@ bestofblocket.conf.wsgi's setdefault does not fall back to production.
 
 import os
 
+from django.core.wsgi import get_wsgi_application
+from workers import WorkerEntrypoint, wsgi
+
+# your Django settings module
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "bestofblocket.conf.settings.workers")
+os.environ.setdefault("DJANGO_ALLOW_ASYNC_UNSAFE", "1")
 
-from django_cf import DjangoCF
-from workers import WorkerEntrypoint
-
-from bestofblocket.conf.wsgi import application
+application = get_wsgi_application()
 
 
-class Default(DjangoCF, WorkerEntrypoint):
-    def get_app(self):
-        return application
+class Default(WorkerEntrypoint):
+    async def fetch(self, request):
+        return await wsgi.fetch(application, request, self.env)

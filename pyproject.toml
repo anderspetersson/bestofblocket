@@ -19,6 +19,8 @@ dependencies = [
     "psycopg-pool==3.3.1",
     "whitenoise==6.12.0",
     "urllib3==2.7.0",
+    "workers-py>=1.17.10",
+    "js",
 ]
 
 [build-system]
@@ -39,5 +41,5 @@ unresolved-attribute = "ignore"
 dev = [
     "ruff==0.16.6",
     "ty==0.0.80",
-    "workers-py"
+    "workers-py==1.17.10"
 ]
