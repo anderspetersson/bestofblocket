@@ -5,13 +5,11 @@ This repo holds the source code for the website [Bestofblocket.se](https://www.b
 ## Tech Stack
 
 * Python
-* Django (on Cloudflare Workers via `django-cf`)
+* Django
 * TailwindCSS
-* Cloudflare D1 (database)
-* Cloudflare R2 (media)
+* Gunicorn
+* Postgresql
+* Cloudflare R2
+* Kubernetes (kiac — local cluster, see `infra/kiac/README.md`)
+* Docker
 * Github Actions
-
-Deployment is declared in `wrangler.jsonc`; see
-[`infra/cloudflare/README.md`](infra/cloudflare/README.md) for
-provisioning and first-run setup. Local development still uses
-Postgres with `bestofblocket.conf.settings.local`.
