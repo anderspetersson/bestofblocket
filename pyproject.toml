@@ -35,6 +35,6 @@ unresolved-attribute = "ignore"
 
 [dependency-groups]
 dev = [
-    "ty==0.0.83"
+    "ty==0.0.83",
     "ruff==0.16.8",
 ]
