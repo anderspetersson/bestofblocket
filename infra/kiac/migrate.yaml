@@ -1,0 +1,42 @@
+# One-shot migrations Job for the kiac deployment.
+# Run once after Postgres is Ready and the image has been loaded:
+#   kubectl apply -f infra/kiac/migrate.yaml
+#   kubectl wait --for=condition=complete job/migrate --timeout=5m
+# Re-running is safe: Django's migrate is idempotent.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: migrate
+spec:
+  backoffLimit: 5
+  template:
+    metadata:
+      labels:
+        app: migrate
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: migrate
+          image: bestofblocket:local
+          imagePullPolicy: IfNotPresent
+          command: ["uv", "run", "django-admin", "migrate", "--noinput"]
+          env:
+            - name: DJANGO_SETTINGS_MODULE
+              value: bestofblocket.conf.settings.production
+            - name: POSTGRES_SERVICE_HOST
+              value: postgres
+            - name: DATABASE_USER
+              valueFrom:
+                secretKeyRef:
+                  name: bestofblocket-db-secret
+                  key: user
+            - name: DATABASE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: bestofblocket-db-secret
+                  key: password
+            - name: DJANGO_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: bestofblocket-secrets
+                  key: django-secret-key

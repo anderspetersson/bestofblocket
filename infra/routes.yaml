@@ -3,9 +3,12 @@ apiVersion: gateway.networking.k8s.io/v1
 metadata:
   name: bestofblocket-www
 spec:
+  # kiac --gateway addon installs the default Gateway "kiac" in
+  # namespace kiac-gateway (Traefik, HTTP :80, all namespaces).
   parentRefs:
     - kind: Gateway
-      name: traefik-gateway
+      name: kiac
+      namespace: kiac-gateway
   hostnames:
     - "www.bestofblocket.se"
   rules:
@@ -20,7 +23,8 @@ metadata:
 spec:
   parentRefs:
     - kind: Gateway
-      name: traefik-gateway
+      name: kiac
+      namespace: kiac-gateway
   hostnames:
     - "bestofblocket.se"
   rules:
