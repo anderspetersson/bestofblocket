@@ -10,11 +10,7 @@
                     </h1>
                 {% endif %}
                 <div class="mb-4">
-                    {% if ad.image %}
-                        <a href="{% url 'ad' ad.slug %}" title="{{ ad.title }}">
-                            <img src="{{ ad.image.url }}" alt="{{ ad.title }}" class="object-cover w-full rounded-md" />
-                        </a>
-                    {% endif %}
+                    {% include "ad_image.html" %}
                 </div>
                 {% if ad.generation == 3 %}
                     <p class="text-lg">{{ ad.text|linebreaksbr }}</p>
