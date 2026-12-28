@@ -17,12 +17,13 @@ spec:
         app: bestofblocket
         network-postgres: allow
     spec:
-      imagePullSecrets:
-        - name: gcp-artifact-registry
+      # kiac: image is built locally (container build) and loaded into
+      # every node with `kiac load image bestofblocket:local`, so pods
+      # use the loaded image instead of pulling from a registry.
       containers:
         - name: bestofblocket
-          image: europe-west1-docker.pkg.dev/roiiogcloud/bestofblocket/bestofblocket:latest
-          imagePullPolicy: Always
+          image: bestofblocket:local
+          imagePullPolicy: IfNotPresent
           ports:
             - name: http
               containerPort: 8500
@@ -44,6 +45,8 @@ spec:
                 secretKeyRef:
                   name: bestofblocket-db-secret
                   key: password
+            - name: POSTGRES_SERVICE_HOST
+              value: postgres   # kiac Postgres Service (infra/kiac/postgres.yaml)
             - name: DJANGO_SECRET_KEY
               valueFrom:
                 secretKeyRef:

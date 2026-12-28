@@ -1,0 +1,31 @@
+# kiac cluster config for Bestofblocket, sized for a 16GB Mac mini.
+#
+#   kiac create cluster --config infra/kiac/cluster.yaml --dry-run  # preview
+#   kiac create cluster --config infra/kiac/cluster.yaml            # create
+#
+# Sizing: 4G control plane + 2 x 2G workers = 8G of VM memory,
+# leaving ~8G for macOS, the build, and the host. Each node gets
+# 4 vCPUs (the kiac default); the app itself needs only 200m/256Mi.
+# Observability (Prometheus + Grafana) is off to keep the 16GB
+# budget comfortable; turn it on only with more RAM.
+# Every key is optional; a CLI flag set explicitly overrides the file.
+
+name: bestofblocket
+
+distro: kubeadm
+workers: 2
+k8sVersion: "1.36"   # pinned kindest/node image (1.32-1.36)
+cni: kindnet
+ipFamily: ipv4
+cpus: "4"
+memory: 2G          # per worker node VM
+cpMemory: 4G       # control-plane VM
+wait: 5m
+
+addons:
+  metrics: true          # metrics-server (kubectl top)
+  storage: true          # local-path default StorageClass (for Postgres PVC)
+  loadBalancer: true     # kiac-lb: LoadBalancer Services get real IPs
+  edgeProxy: true        # node-local proxy for large external uploads
+  observability: false   # Prometheus + Grafana (off: saves ~2-3G)
+  gateway: true          # Gateway API CRDs + Traefik (needed by infra/routes.yaml)

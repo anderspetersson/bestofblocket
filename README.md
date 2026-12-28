@@ -10,6 +10,6 @@ This repo holds the source code for the website [Bestofblocket.se](https://www.b
 * Gunicorn
 * Postgresql
 * Cloudflare R2
-* Kubernetes
+* Kubernetes (kiac — local cluster, see `infra/kiac/README.md`)
 * Docker
 * Github Actions
