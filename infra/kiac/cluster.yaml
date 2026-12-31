@@ -3,24 +3,33 @@
 #   kiac create cluster --config infra/kiac/cluster.yaml --dry-run  # preview
 #   kiac create cluster --config infra/kiac/cluster.yaml            # create
 #
-# Sizing: 4G control plane + 2 x 2G workers = 8G of VM memory,
-# leaving ~8G for macOS, the build, and the host. Each node gets
+# Sizing: 1G control plane + 2 x 2G workers = 5G of VM memory,
+# leaving ~11G for macOS, the build, and the host. Each node gets
 # 4 vCPUs (the kiac default); the app itself needs only 200m/256Mi.
 # Observability (Prometheus + Grafana) is off to keep the 16GB
 # budget comfortable; turn it on only with more RAM.
 # Every key is optional; a CLI flag set explicitly overrides the file.
 
-name: bestofblocket
+name: lillebror-mini
 
-distro: kubeadm
+distro: k3s
 workers: 2
-k8sVersion: "1.36"   # pinned kindest/node image (1.32-1.36)
+k8sVersion: "1.37"
 cni: kindnet
 ipFamily: ipv4
 cpus: "4"
 memory: 2G          # per worker node VM
-cpMemory: 4G       # control-plane VM
+cpMemory: 1G       # control-plane VM
 wait: 5m
+publish:
+  - 192.168.50.253:16443:6443
+k3sControlplaneArgs:
+  - --tls-san
+  - 192.168.50.253
+mounts:
+  - source: /Users/anders/Projects/data
+    target: /data
+    readOnly: false
 
 addons:
   metrics: true          # metrics-server (kubectl top)

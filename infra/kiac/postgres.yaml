@@ -4,17 +4,17 @@
 #   kubectl create secret generic bestofblocket-db-secret \
 #     --from-literal=user=<user> --from-literal=password=<password>
 # Then: kubectl apply -f infra/kiac/postgres.yaml
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: postgres-data
-spec:
-  accessModes: [ReadWriteOnce]
-  storageClassName: local-path   # kiac default StorageClass (storage addon)
-  resources:
-    requests:
-      storage: 5Gi
----
+# apiVersion: v1
+# kind: PersistentVolumeClaim
+# metadata:
+#   name: postgres-data
+# spec:
+#   accessModes: [ReadWriteOnce]
+#   storageClassName: local-path   # kiac default StorageClass (storage addon)
+#   resources:
+#     requests:
+#       storage: 5Gi
+# ---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -31,7 +31,7 @@ spec:
     spec:
       containers:
         - name: postgres
-          image: postgres:16
+          image: postgres:18
           imagePullPolicy: IfNotPresent
           ports:
             - name: postgres
@@ -58,11 +58,12 @@ spec:
                   key: password
           volumeMounts:
             - name: data
-              mountPath: /var/lib/postgresql/data
+              mountPath: /var/lib/postgresql/18
       volumes:
         - name: data
-          persistentVolumeClaim:
-            claimName: postgres-data
+          hostPath:
+            path: /data/18
+            type: Directory
 ---
 apiVersion: v1
 kind: Service
